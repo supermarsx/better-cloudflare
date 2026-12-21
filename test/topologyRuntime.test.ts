@@ -678,7 +678,7 @@ test("initializes mermaid with the dagre renderer and no elk fallback", async ()
   const mermaid = (await import("mermaid")).default;
   const originalInitialize = mermaid.initialize;
   const calls: Array<Parameters<typeof mermaid.initialize>[0]> = [];
-  mermaid.initialize = (config) => {
+  mermaid.initialize = (config = {}) => {
     calls.push(config);
     return originalInitialize.call(mermaid, config);
   };

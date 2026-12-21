@@ -8,7 +8,7 @@ import {
   screen,
   waitFor,
 } from "@testing-library/react";
-import mermaid from "mermaid";
+import mermaid, { type RenderResult } from "mermaid";
 import { ZoneTopologyTab } from "../src/components/dns/ZoneTopologyTab";
 import {
   EMAIL_TOPOLOGY_EMPTY_MESSAGE,
@@ -72,13 +72,21 @@ before(() => {
     return rectFor(this);
   };
   mermaid.initialize = () => {};
-  mermaid.render = async (_id: string, code: string) => {
+  const renderSvg = async (
+    _id: string,
+    code: string,
+  ): Promise<RenderResult> => {
     renderedCodes.push(code);
     return {
       svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${GRAPH_W} ${GRAPH_H}"><g class="nodes"><rect x="0" y="0" width="10" height="10"></rect></g></svg>`,
       diagramType: "flowchart-v2",
+      width: GRAPH_W,
+      height: GRAPH_H,
+      warnings: [],
     };
   };
+  // Intentionally mock only the SVG mode exercised by this component.
+  Object.defineProperty(mermaid, "render", { value: renderSvg });
   globalThis.fetch = async () => {
     throw new Error("network disabled in graph mode test");
   };
@@ -166,7 +174,7 @@ const WEB_ONLY_RECORDS: DNSRecord[] = [
 
 function parseTransform(transform: string) {
   const match =
-    /translate3d\((-?[\d.]+)px, (-?[\d.]+)px, 0\) scale\((-?[\d.]+)\)/.exec(
+    /translate3d\((-?[\d.]+)px, (-?[\d.]+)px, 0(?:px)?\) scale\((-?[\d.]+)\)/.exec(
       transform,
     );
   assert.ok(match, `unexpected transform: ${transform}`);
