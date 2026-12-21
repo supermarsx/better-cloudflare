@@ -16,7 +16,7 @@ REPOSITORY_ROOT = Path(__file__).resolve().parents[2]
 POLICY_FILENAME = "osv-scanner.toml"
 POLICY_REVIEW_DEADLINE = dt.date(2026, 10, 30)
 POLICY_OWNER = "Better Cloudflare security maintainers"
-POLICY_REVIEW = ".github/RELEASE_SECURITY.md#osv-exception-register"
+POLICY_REVIEW = ".github/release_security.md#osv-exception-register"
 POLICY_REVIEW_HEADING = "## OSV exception register"
 OSV_IMAGE = (
     "docker://ghcr.io/google/osv-scanner-action@"

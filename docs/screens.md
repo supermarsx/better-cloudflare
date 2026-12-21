@@ -16,7 +16,11 @@ Screens are shown in the default **sunset** dark theme. A light-theme gallery cl
 
 ---
 
-## Contents
+## Find a screen
+
+Here for the README examples? Jump to [editing records](#editing-records) for the guided DMARC editor or [understanding a zone](#understanding-a-zone) for the topology diagram. Expand **Light theme** under each group to compare the same workflow in daylight.
+
+### All workflows
 
 - [Signing in](#signing-in)
 - [The zone workspace](#the-zone-workspace)

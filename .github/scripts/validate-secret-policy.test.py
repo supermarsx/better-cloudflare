@@ -16,7 +16,7 @@ POLICY = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(POLICY)
 ROOT = SCRIPT.resolve().parents[2]
 CONFIG = ROOT / ".github/gitleaks.toml"
-REGISTER = ROOT / ".github/RELEASE_SECURITY.md"
+REGISTER = ROOT / ".github/release_security.md"
 WORKFLOW = ROOT / ".github/workflows/security.yml"
 TODAY = dt.date(2026, 7, 30)
 
@@ -31,7 +31,7 @@ class SecretPolicyContractTests(unittest.TestCase):
             (root / ".github/gitleaks.toml").write_text(
                 mutated_policy, encoding="utf-8"
             )
-            (root / ".github/RELEASE_SECURITY.md").write_text(
+            (root / ".github/release_security.md").write_text(
                 REGISTER.read_text(encoding="utf-8"), encoding="utf-8"
             )
             POLICY.REPOSITORY_ROOT = root
@@ -52,7 +52,7 @@ class SecretPolicyContractTests(unittest.TestCase):
             root = Path(directory)
             (root / ".github").mkdir()
             (root / ".github/gitleaks.toml").write_text(policy, encoding="utf-8")
-            (root / ".github/RELEASE_SECURITY.md").write_text(
+            (root / ".github/release_security.md").write_text(
                 register, encoding="utf-8"
             )
             POLICY.REPOSITORY_ROOT = root
@@ -209,7 +209,7 @@ class SecretPolicyContractTests(unittest.TestCase):
             (root / ".github/gitleaks.toml").write_text(
                 CONFIG.read_text(encoding="utf-8"), encoding="utf-8"
             )
-            (root / ".github/RELEASE_SECURITY.md").write_text(
+            (root / ".github/release_security.md").write_text(
                 REGISTER.read_text(encoding="utf-8"), encoding="utf-8"
             )
             POLICY.REPOSITORY_ROOT = root

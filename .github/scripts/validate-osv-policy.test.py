@@ -146,7 +146,7 @@ class OsvPolicyContractTests(unittest.TestCase):
 
     def test_retired_exceptions_are_not_reintroduced(self) -> None:
         config = (ROOT / "osv-scanner.toml").read_text(encoding="utf-8")
-        register = (ROOT / ".github/RELEASE_SECURITY.md").read_text(encoding="utf-8")
+        register = (ROOT / ".github/release_security.md").read_text(encoding="utf-8")
         resolved = _resolved_packages()
         for advisory_id, package in RETIRED_EXCEPTIONS.items():
             with self.subTest(advisory=advisory_id):
@@ -295,7 +295,7 @@ class OsvPolicyContractTests(unittest.TestCase):
                 "owner=Unrelated arbitrary owner",
             ),
             "review": (
-                "review=.github/RELEASE_SECURITY.md#osv-exception-register",
+                "review=.github/release_security.md#osv-exception-register",
                 "review=https://attacker.invalid/review/2099-01-01",
             ),
             "rationale": (

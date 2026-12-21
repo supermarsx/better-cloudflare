@@ -4,7 +4,7 @@
 The Gitleaks gate is only as good as its allowlist. This validator refuses to
 let the scan run unless the reviewed rule set, the reviewed path allowlist and
 the reviewed scanner pin are all still exactly what the register in
-`.github/RELEASE_SECURITY.md#secret-scanning-allowlist-register` describes, and
+`.github/release_security.md#secret-scanning-allowlist-register` describes, and
 unless no allowlist entry could hide a credential in real source.
 """
 
@@ -28,7 +28,7 @@ POLICY_RELATIVE_PATH = ".github/gitleaks.toml"
 # exists with entries in it. (A `.gitleaksignore` in a subdirectory is ignored by
 # gitleaks, so only the root path is guarded.)
 IGNORE_RELATIVE_PATH = ".gitleaksignore"
-POLICY_REVIEW = ".github/RELEASE_SECURITY.md#secret-scanning-allowlist-register"
+POLICY_REVIEW = ".github/release_security.md#secret-scanning-allowlist-register"
 POLICY_REVIEW_HEADING = "## Secret scanning allowlist register"
 POLICY_OWNER = "Better Cloudflare security maintainers"
 POLICY_REVIEW_DEADLINE = dt.date(2026, 10, 30)

@@ -1,7 +1,7 @@
 # Better Cloudflare secret-scanning policy.
 #
 # Reviewed register and allowlist rationale:
-#   .github/RELEASE_SECURITY.md#secret-scanning-allowlist-register
+#   .github/release_security.md#secret-scanning-allowlist-register
 # Fail-closed validator:
 #   .github/scripts/validate-secret-policy.py
 #
