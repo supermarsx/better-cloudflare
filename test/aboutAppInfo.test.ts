@@ -263,8 +263,15 @@ test("the licence breakdown counts third-party packages only", () => {
     breakdown.some((entry) => entry.license.includes(" OR ")),
     "dual-licensed crates keep their expression verbatim",
   );
-  assert.ok(
-    breakdown.some((entry) => entry.license === "not declared"),
+  const withoutLicense = { ...manifest.npm.packages[0], license: null };
+  const example = {
+    ...manifest,
+    npm: { ...manifest.npm, packages: [withoutLicense] },
+    rust: { ...manifest.rust, packages: [] },
+  };
+  assert.deepEqual(
+    licenseBreakdown(example),
+    [{ license: "not declared", packages: 1 }],
     "a package whose lockfile entry declares no licence is shown as undeclared, not as MIT",
   );
 });
