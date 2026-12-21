@@ -20,7 +20,7 @@ POLICY_REVIEW = ".github/release_security.md#osv-exception-register"
 POLICY_REVIEW_HEADING = "## OSV exception register"
 OSV_IMAGE = (
     "docker://ghcr.io/google/osv-scanner-action@"
-    "sha256:48406c58197201fe55e56615ad9d414f85063da320e204d0b0ed460fb3908dba"
+    "sha256:eced84ac5c5c0556c38812adbeace2dce2d87ac0671b8732cd2b014465dd79f4"
 )
 REQUIRED_LOCKFILES = {"Cargo.lock", "package-lock.json"}
 REQUIRED_WORKFLOWS = {"ci.yml", "security.yml"}
@@ -35,97 +35,8 @@ REQUIRED_REASON_KEYS = {
 
 # These are the exact findings remaining after the graph-safe upgrades. Keeping
 # package/version/classification here makes policy drift and stale exceptions fail.
-APPROVED_EXCEPTIONS = {
-    # The only entry here that is a live vulnerability rather than a
-    # maintenance waiver, and the only one whose expiry is deliberately shorter
-    # than POLICY_REVIEW_DEADLINE. See RSA_MARVIN_RATIONALE below.
-    "RUSTSEC-2023-0071": ("rsa", "0.9.10", "unpatched"),
-    "RUSTSEC-2024-0370": ("proc-macro-error", "1.0.4", "unmaintained"),
-    "RUSTSEC-2024-0411": ("gdkwayland-sys", "0.18.2", "unmaintained"),
-    "RUSTSEC-2024-0412": ("gdk", "0.18.2", "unmaintained"),
-    "RUSTSEC-2024-0413": ("atk", "0.18.2", "unmaintained"),
-    "RUSTSEC-2024-0414": ("gdkx11-sys", "0.18.2", "unmaintained"),
-    "RUSTSEC-2024-0415": ("gtk", "0.18.2", "unmaintained"),
-    "RUSTSEC-2024-0416": ("atk-sys", "0.18.2", "unmaintained"),
-    "RUSTSEC-2024-0417": ("gdkx11", "0.18.2", "unmaintained"),
-    "RUSTSEC-2024-0418": ("gdk-sys", "0.18.2", "unmaintained"),
-    "RUSTSEC-2024-0419": ("gtk3-macros", "0.18.2", "unmaintained"),
-    "RUSTSEC-2024-0420": ("gtk-sys", "0.18.2", "unmaintained"),
-    "RUSTSEC-2024-0429": ("glib", "0.18.5", "unsound"),
-}
-
-GTK_BINDING_RATIONALE = (
-    "GTK3 bindings are archived and have no patched GTK3 release, while GTK4 "
-    "requires an upstream Tauri runtime migration"
-)
-RSA_MARVIN_REACHABILITY = (
-    "transitive through webauthn-rs 0.6.1-dev and crypto-glue 0.1.15, where the "
-    "vulnerable rsa private-key surface is linked into the binary but never "
-    "called because a relying party only verifies signatures with the "
-    "authenticator public key"
-)
-RSA_MARVIN_RATIONALE = (
-    "no patched rsa release exists in any line, so this clears only when RustSec "
-    "publishes a fixed version or when webauthn-rs and crypto-glue drop rsa, and "
-    "it must be re-verified on every webauthn-rs or crypto-glue bump because the "
-    "waiver rests on current call paths rather than on absence of the vulnerable "
-    "code"
-)
-APPROVED_JUSTIFICATIONS = {
-    "RUSTSEC-2023-0071": (RSA_MARVIN_REACHABILITY, RSA_MARVIN_RATIONALE),
-    "RUSTSEC-2024-0370": (
-        "transitive build dependency through GTK3 macros",
-        "the advisory is maintenance-only and the current Tauri GTK3 stack has "
-        "no compatible release that removes proc-macro-error",
-    ),
-    "RUSTSEC-2024-0411": (
-        "transitive through Tauri 2.12.1 GTK3 runtime",
-        GTK_BINDING_RATIONALE,
-    ),
-    "RUSTSEC-2024-0412": (
-        "transitive through Tauri 2.12.1 GTK3 runtime",
-        GTK_BINDING_RATIONALE,
-    ),
-    "RUSTSEC-2024-0413": (
-        "transitive through Tauri 2.12.1 GTK3 runtime",
-        GTK_BINDING_RATIONALE,
-    ),
-    "RUSTSEC-2024-0414": (
-        "transitive through Tauri 2.12.1 GTK3 runtime",
-        GTK_BINDING_RATIONALE,
-    ),
-    "RUSTSEC-2024-0415": (
-        "transitive through Tauri 2.12.1 Linux runtime",
-        GTK_BINDING_RATIONALE,
-    ),
-    "RUSTSEC-2024-0416": (
-        "transitive through Tauri 2.12.1 GTK3 runtime",
-        GTK_BINDING_RATIONALE,
-    ),
-    "RUSTSEC-2024-0417": (
-        "transitive through Tauri 2.12.1 GTK3 runtime",
-        GTK_BINDING_RATIONALE,
-    ),
-    "RUSTSEC-2024-0418": (
-        "transitive through Tauri 2.12.1 GTK3 runtime",
-        GTK_BINDING_RATIONALE,
-    ),
-    "RUSTSEC-2024-0419": (
-        "transitive build dependency through Tauri 2.12.1 GTK3 runtime",
-        GTK_BINDING_RATIONALE,
-    ),
-    "RUSTSEC-2024-0420": (
-        "transitive through Tauri 2.12.1 Linux runtime",
-        GTK_BINDING_RATIONALE,
-    ),
-    "RUSTSEC-2024-0429": (
-        "transitive through Tauri 2.12.1 GTK3 runtime with no direct application "
-        "glib use",
-        "the fix starts at glib 0.20 but gtk 0.18 requires glib 0.18, so no "
-        "patched version is solver-reachable without replacing the upstream GTK3 "
-        "runtime",
-    ),
-}
+APPROVED_EXCEPTIONS: dict[str, tuple[str, str, str]] = {}
+APPROVED_JUSTIFICATIONS: dict[str, tuple[str, str]] = {}
 
 # Exact vulnerability IDs eliminated by the mandatory package upgrades. They
 # must never be converted into policy exceptions.
@@ -243,8 +154,8 @@ def validate_config(
     if set(config) != {"IgnoredVulns"}:
         raise PolicyError("OSV config may contain only exact IgnoredVulns entries")
     entries = config.get("IgnoredVulns")
-    if not isinstance(entries, list) or not entries:
-        raise PolicyError("OSV config must contain a non-empty IgnoredVulns array")
+    if not isinstance(entries, list):
+        raise PolicyError("OSV config must contain an IgnoredVulns array")
 
     seen: set[str] = set()
     for entry in entries:
@@ -418,7 +329,7 @@ def validate_workflow_text(name: str, text: str) -> None:
     ):
         raise PolicyError(f"{name}: continue-on-error is forbidden")
     if text.count(OSV_IMAGE) != 1:
-        raise PolicyError(f"{name}: must use the pinned OSV v2.3.8 image exactly once")
+        raise PolicyError(f"{name}: must use the pinned OSV v2.8.0 image exactly once")
     validator = "python3 .github/scripts/validate-osv-policy.py"
     scanner_step = _step_block(text, OSV_IMAGE, name)
     validator_step = _step_block(text, validator, name)

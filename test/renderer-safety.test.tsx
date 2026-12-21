@@ -23,7 +23,7 @@ import {
   TOPOLOGY_ANNOTATION_TOTAL_MAX_BYTES,
   TOPOLOGY_CANVAS_MAX_AXIS,
   TOPOLOGY_CANVAS_MAX_PIXELS,
-  TOPOLOGY_MERMAID_HTML_LABELS,
+  TOPOLOGY_MERMAID_IMAGE_LABELS,
   TOPOLOGY_MERMAID_SECURITY_LEVEL,
   withBoundedTopologyCanvas,
   withTopologyObjectUrl,
@@ -263,7 +263,7 @@ test("hostile DNS, Mermaid, SVG, and print annotation markup remains inert", () 
   assert.match(escaped, /&lt;script&gt;/i);
   assert.doesNotMatch(escaped, /"\]\s*$/);
   assert.equal(TOPOLOGY_MERMAID_SECURITY_LEVEL, "strict");
-  assert.equal(TOPOLOGY_MERMAID_HTML_LABELS, false);
+  assert.equal(TOPOLOGY_MERMAID_IMAGE_LABELS, false);
 
   const sanitized = sanitizeTopologySvg(`
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10" onload="alert(1)">

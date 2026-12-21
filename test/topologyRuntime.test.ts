@@ -690,7 +690,7 @@ test("initializes mermaid with the dagre renderer and no elk fallback", async ()
   }
   const config = calls[calls.length - 1];
   assert.equal(config.securityLevel, "strict");
-  assert.equal(config.htmlLabels, false);
+  assert.equal(config.imageLabels, false);
   // Mermaid 12 moved layout-engine choice from `flowchart.defaultRenderer` to
   // the top-level `layout`, and bundles ELK as the new default - so naming
   // dagre is now load-bearing rather than belt-and-braces.

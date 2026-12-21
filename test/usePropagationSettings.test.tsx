@@ -52,41 +52,28 @@ test("starts from defaults and persists updates through storageManager", () => {
   assert.deepEqual(second.result.current.settings, expected);
 });
 
-// `storageManager` dispatches `preferences-changed` with the global
-// `CustomEvent`, which under the node test harness is Node's class rather than
-// jsdom's; jsdom rejects it and `test/node-test-env.ts` swallows the throw. So
-// the notification is replayed here with a jsdom-native event, exactly as the
-// browser delivers it.
-function notifyPreferencesChanged(detail: Record<string, unknown>): void {
-  window.dispatchEvent(
-    new window.CustomEvent("preferences-changed", { detail }),
-  );
-}
-
-test("reflects preference changes made outside the hook", () => {
+test("reflects preference changes made outside the hook", (t) => {
   const { result } = renderHook(() => usePropagationSettings());
   act(() => {
     storageManager.setPropagationConsensusPercent(75);
-    notifyPreferencesChanged({ propagationConsensusPercent: 75 });
   });
   assert.equal(result.current.settings.consensusPercent, 75);
 
   act(() => {
     storageManager.setPropagationResolvers(["9.9.9.9"]);
-    notifyPreferencesChanged({ propagationResolvers: ["9.9.9.9"] });
   });
   assert.deepEqual(result.current.settings.resolvers, ["9.9.9.9"]);
 
-  // Unrelated preference events do not trigger a re-read.
+  // Exercise the real storage event, not a second hand-dispatched event.
+  const read = t.mock.method(storageManager, "getPropagationSettings");
   act(() => {
-    storageManager.setPropagationAttempts(3);
-    notifyPreferencesChanged({ confirmLogout: true });
+    storageManager.setConfirmLogout(true);
   });
+  assert.equal(read.mock.callCount(), 0);
   assert.equal(result.current.settings.attempts, 1);
 
   act(() => {
     storageManager.resetPropagationSettings();
-    notifyPreferencesChanged({ settingsCleared: true });
   });
   assert.equal(result.current.settings.consensusPercent, 100);
 });

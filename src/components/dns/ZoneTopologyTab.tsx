@@ -806,7 +806,7 @@ export const TOPOLOGY_ANNOTATION_TOTAL_MAX_BYTES = 64 * 1024;
 export const TOPOLOGY_CANVAS_MAX_AXIS = 8192;
 export const TOPOLOGY_CANVAS_MAX_PIXELS = 16 * 1024 * 1024;
 export const TOPOLOGY_MERMAID_SECURITY_LEVEL = "strict" as const;
-export const TOPOLOGY_MERMAID_HTML_LABELS = false;
+export const TOPOLOGY_MERMAID_IMAGE_LABELS = false;
 export const TOPOLOGY_MERMAID_LABEL_MAX_BYTES = 2 * 1024;
 const EMPTY_TOPOLOGY_RECORDS: DNSRecord[] = [];
 const DEFAULT_TOPOLOGY_TCP_SERVICE_PORTS = [80, 443, 22];
@@ -3131,7 +3131,7 @@ export function ZoneTopologyTab({
         mermaid.initialize({
           startOnLoad: false,
           securityLevel: TOPOLOGY_MERMAID_SECURITY_LEVEL,
-          htmlLabels: TOPOLOGY_MERMAID_HTML_LABELS,
+          imageLabels: TOPOLOGY_MERMAID_IMAGE_LABELS,
           theme: "base",
           themeVariables: {
             primaryColor: hslVar("--primary", "#5b8cff"),

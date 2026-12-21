@@ -4,10 +4,12 @@
 from __future__ import annotations
 
 import datetime as dt
+from functools import wraps
 import importlib.util
 import tempfile
 import tomllib
 import unittest
+from unittest.mock import patch
 from pathlib import Path
 
 SCRIPT = Path(__file__).with_name("validate-osv-policy.py")
@@ -22,6 +24,19 @@ ROOT = SCRIPT.resolve().parents[2]
 # of them would make the validator fail closed as a stale exception. Each group
 # is held retired by a version floor in POLICY.MINIMUM_VERSIONS.
 RETIRED_EXCEPTIONS = {
+    "RUSTSEC-2023-0071": ("rsa", "0.9.10"),
+    "RUSTSEC-2024-0413": ("atk", "0.18.2"),
+    "RUSTSEC-2024-0416": ("atk-sys", "0.18.2"),
+    "RUSTSEC-2024-0412": ("gdk", "0.18.2"),
+    "RUSTSEC-2024-0418": ("gdk-sys", "0.18.2"),
+    "RUSTSEC-2024-0411": ("gdkwayland-sys", "0.18.2"),
+    "RUSTSEC-2024-0417": ("gdkx11", "0.18.2"),
+    "RUSTSEC-2024-0414": ("gdkx11-sys", "0.18.2"),
+    "RUSTSEC-2024-0429": ("glib", "0.18.5"),
+    "RUSTSEC-2024-0415": ("gtk", "0.18.2"),
+    "RUSTSEC-2024-0420": ("gtk-sys", "0.18.2"),
+    "RUSTSEC-2024-0419": ("gtk3-macros", "0.18.2"),
+    "RUSTSEC-2024-0370": ("proc-macro-error", "1.0.4"),
     # keyring 4 replaced the secret-service/zbus 3 credential stack with its own
     # per-platform backends, removing both packages from the graph.
     "RUSTSEC-2024-0384": ("instant", "0.1.13"),
@@ -80,12 +95,26 @@ def _synthetic_lock(
     return path
 
 
-def _config_without(advisory_id: str) -> str:
-    source = (ROOT / "osv-scanner.toml").read_text(encoding="utf-8")
-    blocks = source.split("[[IgnoredVulns]]\n")
-    kept = [block for block in blocks[1:] if f'id = "{advisory_id}"\n' not in block]
-    assert len(kept) == len(blocks) - 2, f"{advisory_id} is not in the config"
-    return "".join(f"[[IgnoredVulns]]\n{block}" for block in kept)
+PROBE_ID = "RUSTSEC-2098-0001"
+PROBE_CONFIG = """[[IgnoredVulns]]
+id = "RUSTSEC-2098-0001"
+ignoreUntil = 2026-10-30
+reason = "classification=unmaintained; package=probe@1.2.3; owner=Better Cloudflare security maintainers; review=.github/release_security.md#osv-exception-register; reachability=transitive fixture dependency; rationale=fixture review"
+"""
+
+
+def synthetic_exception(test):
+    """Exercise exception lifecycle even when production has no exceptions."""
+    @wraps(test)
+    def run(self):
+        packages = {PROBE_ID: ("probe", "1.2.3", "unmaintained")}
+        reasons = {PROBE_ID: ("transitive fixture dependency", "fixture review")}
+        with patch.dict(POLICY.APPROVED_EXCEPTIONS, packages), patch.dict(
+            POLICY.APPROVED_JUSTIFICATIONS, reasons
+        ):
+            return test(self)
+
+    return run
 
 
 class OsvPolicyContractTests(unittest.TestCase):
@@ -97,8 +126,9 @@ class OsvPolicyContractTests(unittest.TestCase):
             today=dt.date(2026, 7, 30),
         )
 
+    @synthetic_exception
     def test_expired_ignore_fails(self) -> None:
-        source = (ROOT / "osv-scanner.toml").read_text(encoding="utf-8")
+        source = PROBE_CONFIG
         expired = source.replace("2026-10-30", "2026-01-01", 1)
         with tempfile.TemporaryDirectory() as directory:
             config = Path(directory) / "osv-scanner.toml"
@@ -133,16 +163,15 @@ class OsvPolicyContractTests(unittest.TestCase):
             finally:
                 POLICY.REPOSITORY_ROOT = old_root
 
+    @synthetic_exception
     def test_stale_exception_fails(self) -> None:
         """An exception naming an absent package must be removed, not tolerated."""
         with tempfile.TemporaryDirectory() as directory:
-            lockfile = _synthetic_lock(Path(directory), drop={("atk", "0.18.2")})
-            with self.assertRaisesRegex(
-                POLICY.PolicyError, r"stale exception, atk@0\.18\.2 is absent"
-            ):
-                POLICY.validate_config(
-                    ROOT / "osv-scanner.toml", lockfile, today=dt.date(2026, 7, 30)
-                )
+            config = Path(directory) / "osv-scanner.toml"
+            config.write_text(PROBE_CONFIG, encoding="utf-8")
+            with patch.object(POLICY, "REPOSITORY_ROOT", Path(directory)):
+                with self.assertRaisesRegex(POLICY.PolicyError, r"stale exception, probe@1\.2\.3 is absent"):
+                    POLICY.validate_config(config, ROOT / "Cargo.lock", today=dt.date(2026, 7, 30))
 
     def test_retired_exceptions_are_not_reintroduced(self) -> None:
         config = (ROOT / "osv-scanner.toml").read_text(encoding="utf-8")
@@ -161,17 +190,18 @@ class OsvPolicyContractTests(unittest.TestCase):
             set(POLICY.APPROVED_EXCEPTIONS), set(POLICY.APPROVED_JUSTIFICATIONS)
         )
 
+    @synthetic_exception
     def test_dropping_a_live_exception_fails(self) -> None:
         """The ID set is exact in both directions, so silent removal fails too."""
         with tempfile.TemporaryDirectory() as directory:
             config = Path(directory) / "osv-scanner.toml"
-            config.write_text(_config_without("RUSTSEC-2024-0413"), encoding="utf-8")
+            config.write_text("IgnoredVulns = []\n", encoding="utf-8")
             old_root = POLICY.REPOSITORY_ROOT
             POLICY.REPOSITORY_ROOT = Path(directory)
             try:
                 with self.assertRaisesRegex(
                     POLICY.PolicyError,
-                    r"policy ID set drifted: missing=\['RUSTSEC-2024-0413'\]",
+                    r"policy ID set drifted: missing=\['RUSTSEC-2098-0001'\]",
                 ):
                     POLICY.validate_config(
                         config, ROOT / "Cargo.lock", today=dt.date(2026, 7, 30)
@@ -251,9 +281,9 @@ class OsvPolicyContractTests(unittest.TestCase):
             POLICY.validate_findings({"GHSA-7gmj-67g7-phm9"}, [finding])
 
     def test_fixable_id_cannot_enter_config(self) -> None:
-        source = (ROOT / "osv-scanner.toml").read_text(encoding="utf-8")
+        source = PROBE_CONFIG
         weakened = source.replace(
-            "RUSTSEC-2024-0413", "GHSA-7gmj-67g7-phm9", 1
+            PROBE_ID, "GHSA-7gmj-67g7-phm9", 1
         )
         with tempfile.TemporaryDirectory() as directory:
             config = Path(directory) / "osv-scanner.toml"
@@ -287,8 +317,9 @@ class OsvPolicyContractTests(unittest.TestCase):
         with self.assertRaisesRegex(POLICY.PolicyError, "scanner step must pass"):
             POLICY.validate_workflow_text("ci.yml", weakened)
 
+    @synthetic_exception
     def test_reviewed_reason_metadata_cannot_drift(self) -> None:
-        source = (ROOT / "osv-scanner.toml").read_text(encoding="utf-8")
+        source = PROBE_CONFIG
         mutations = {
             "owner": (
                 "owner=Better Cloudflare security maintainers",
@@ -299,12 +330,11 @@ class OsvPolicyContractTests(unittest.TestCase):
                 "review=https://attacker.invalid/review/2099-01-01",
             ),
             "rationale": (
-                "rationale=GTK3 bindings are archived and have no patched GTK3 "
-                "release, while GTK4 requires an upstream Tauri runtime migration",
+                "rationale=fixture review",
                 "rationale=generic placeholder rationale",
             ),
             "reachability": (
-                "reachability=transitive through Tauri 2.12.1 GTK3 runtime",
+                "reachability=transitive fixture dependency",
                 "reachability=transitive through imaginary package",
             ),
         }

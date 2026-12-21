@@ -36,30 +36,8 @@ uuid = { version = "1", features = ["v4", "v5"] }
 # platform decides what TLS and crypto the binary links, and a passkey library
 # must not smuggle a different answer in through the back door.
 #
-# WHY A PRE-RELEASE, DELIBERATELY: there is no released 0.6.x. `0.6.1-dev`
-# (published 2026-04-30) is the only current 0.6 publication. Shipping a
-# pre-release crypto library in a credential path is an accepted, informed
-# trade — accepted against the alternative of statically vendoring OpenSSL into
-# that same path, or of taking a native OpenSSL build dependency on two more
-# platforms.
-#
-# WHY `=` AND NOT A RANGE — two independent reasons:
-#   1. Cargo will not select a pre-release from `version = "0.6"` at all. It
-#      errors with "if you are looking for the prerelease package it needs to
-#      be specified explicitly".
-#   2. Even spelled `"0.6.1-dev"`, a caret requirement would drift to the next
-#      `-dev` publication in this line. Within a pre-release line that is
-#      exactly the wrong behaviour: `-dev` publications carry no compatibility
-#      promise, and this is credential-verification code.
-#
-# The siblings (`webauthn-rs-core`, `webauthn-rs-proto`,
-# `webauthn-attestation-ca`) are NOT declared here on purpose — this crate does
-# not use them directly, and upstream already pins each of them at exactly
-# `=0.6.1-dev`, so they cannot float. `Cargo.lock` records all of them exactly.
-#
-# INTENDED ENDPOINT: move to the stable 0.6.x release when it ships, drop the
-# `=` to a normal caret requirement at that point, and re-run the full ceremony
-# test suite as part of that change. Tracked in `.orchestration/logs/t22-e1.md`.
+# Use the stable, mutually compatible 0.6.x family. Cargo.lock pins the
+# implementation tested by CI; the relying party and authenticator must stay aligned.
 #
 # `GHSA-22w3-693w-x895` (origin-validation mismatch, `webauthn-rs-core` < 0.5.5)
 # does not affect this line, but its lesson does: the builder must use
@@ -75,7 +53,7 @@ uuid = { version = "1", features = ["v4", "v5"] }
 # `danger-allow-state-serialisation`, `danger-credential-internals`, and
 # `danger-user-presence-only-security-keys` must stay OFF. Ceremony state never
 # leaves this process, so making it serialisable would only enable replay.
-webauthn-rs = { version = "=0.6.1-dev", default-features = false }
+webauthn-rs = { version = "0.6.3", default-features = false }
 bc-storage = { path = "../bc-storage" }
 
 # `spawn_blocking` only. A native ceremony blocks on a modal OS dialog, which
@@ -96,15 +74,12 @@ tokio = { version = "1", features = ["full"] }
 #     let mut authenticator = SoftPasskey::new(true);
 #     let attestation = authenticator.do_registration(origin, ccr)?;
 #     let assertion = authenticator.do_authentication(origin, rcr)?;
-webauthn-authenticator-rs = { version = "=0.6.1-dev", features = ["softpasskey"] }
+webauthn-authenticator-rs = { version = "0.6.3", features = ["softpasskey"] }
 
 # ── The client half of WebAuthn, on the one platform with a native broker ────
 #
 # Pinned to exactly the version of the relying-party crate above: these two are
-# published together (`0.6.1-dev`, 2026-04-30) and exchange `webauthn-rs-proto`
-# types directly across the ceremony boundary, so a mismatch is a type error at
-# best and a silent protocol disagreement at worst. Everything the `=` pin buys
-# for `webauthn-rs` it buys here, for the same reasons — read that comment.
+# share the same stable protocol types.
 #
 # `win10` is the only feature enabled, and it wraps `webauthn.dll`. Linking it
 # makes that DLL a load-time import, which sets a floor of Windows 10 1809, the
@@ -116,6 +91,6 @@ webauthn-authenticator-rs = { version = "=0.6.1-dev", features = ["softpasskey"]
 # them on would add a second, worse implementation of what the OS is doing —
 # along with a USB HID stack and a Bluetooth stack — for no gain.
 [target.'cfg(windows)'.dependencies]
-webauthn-authenticator-rs = { version = "=0.6.1-dev", default-features = false, features = [
+webauthn-authenticator-rs = { version = "0.6.3", default-features = false, features = [
     "win10",
 ] }

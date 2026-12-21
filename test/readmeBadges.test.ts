@@ -1,5 +1,5 @@
 /**
- * The README's badges state facts about this repository, and facts drift.
+ * The development guide's badges state facts about this repository, and facts drift.
  *
  * The Rust badge read "17 crates" while there were 19. Nobody noticed, because
  * nothing checked it — the number is in an image URL, so it is invisible to a
@@ -28,6 +28,7 @@ function read(relative: string): string {
 // runner that CI actually uses -- a test that passes on the author's machine
 // and cannot pass anywhere else.
 const readme = read("../readme.md");
+const guide = read("../docs/development.md");
 
 /** The major version of a dependency range like `^19.2.8` or `16.3.6`. */
 function majorOf(range: string): string {
@@ -54,8 +55,11 @@ test("the Rust badge counts the crates that are actually there", () => {
     { withFileTypes: true },
   ).filter((entry) => entry.isDirectory());
 
-  const badge = /Rust-(\d+)%20crates/.exec(readme);
-  assert.ok(badge, "the README should carry a Rust crate-count badge");
+  const badge = /Rust-(\d+)%20crates/.exec(guide);
+  assert.ok(
+    badge,
+    "the development guide should carry a Rust crate-count badge",
+  );
   assert.equal(
     Number(badge[1]),
     crates.length,
@@ -72,8 +76,11 @@ test("the framework badges match the versions installed", () => {
     ["next", /Next\.js-(\d+)/],
     ["react", /React-(\d+)/],
   ] as const) {
-    const badge = pattern.exec(readme);
-    assert.ok(badge, `the README should carry a ${dependency} badge`);
+    const badge = pattern.exec(guide);
+    assert.ok(
+      badge,
+      `the development guide should carry a ${dependency} badge`,
+    );
     assert.equal(
       badge[1],
       majorOf(dependencyRange(dependency)),

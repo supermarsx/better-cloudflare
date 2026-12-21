@@ -97,7 +97,7 @@ function record(index: number): DNSRecord {
 
 function parseTransform(transform: string) {
   const match =
-    /translate3d\((-?[\d.]+)px, (-?[\d.]+)px, 0\) scale\((-?[\d.]+)\)/.exec(
+    /translate3d\((-?[\d.]+)px, (-?[\d.]+)px, 0(?:px)?\) scale\((-?[\d.]+)\)/.exec(
       transform,
     );
   assert.ok(match, `unexpected transform: ${transform}`);

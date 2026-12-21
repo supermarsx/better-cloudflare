@@ -6,7 +6,7 @@ import {
 } from "../e2e/fixtures/demo-workspace";
 import {
   TOPOLOGY_NODE_LABEL_MAX_CHARS,
-  TOPOLOGY_MERMAID_HTML_LABELS,
+  TOPOLOGY_MERMAID_IMAGE_LABELS,
   TOPOLOGY_MERMAID_SECURITY_LEVEL,
 } from "../src/components/dns/ZoneTopologyTab";
 import {
@@ -121,7 +121,7 @@ async function parseWithMermaid(code: string): Promise<void> {
   mermaid.initialize({
     startOnLoad: false,
     securityLevel: TOPOLOGY_MERMAID_SECURITY_LEVEL,
-    flowchart: { htmlLabels: TOPOLOGY_MERMAID_HTML_LABELS },
+    imageLabels: TOPOLOGY_MERMAID_IMAGE_LABELS,
   });
   const result = await mermaid.parse(code);
   assert.ok(result, "mermaid.parse accepted the diagram");

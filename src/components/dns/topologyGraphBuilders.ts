@@ -6,7 +6,7 @@
  * platforms, discovered ports, Worker routes).
  *
  * Both share the Mermaid assumptions of the full graph: `flowchart LR`,
- * `securityLevel: "strict"`, `htmlLabels: false`, subgraph ids limited to
+ * `securityLevel: "strict"`, `imageLabels: false`, subgraph ids limited to
  * `[A-Za-z0-9_]`, titles/labels through `escapeMermaidLabel`, labels capped by
  * `buildNodeLabel`, node/edge counts capped by the `TOPOLOGY_GRAPH_DOM_*`
  * limits. Each relation is drawn once; groups get one zone edge each instead

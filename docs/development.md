@@ -6,6 +6,11 @@ description: Contributor guide — dev commands, the node:test runner, Rust test
 
 # Development
 
+[![Tauri v2](https://img.shields.io/badge/Tauri-v2-24C8DB?logo=tauri&logoColor=white)](https://tauri.app/)
+[![Rust](https://img.shields.io/badge/Rust-21%20crates-000000?logo=rust&logoColor=white)](https://www.rust-lang.org/)
+[![Next.js 16](https://img.shields.io/badge/Next.js-16-000000?logo=nextdotjs&logoColor=white)](https://nextjs.org/)
+[![React 19](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=000000)](https://react.dev/)
+
 Everything you need to build, test and document Better Cloudflare locally. This page is for contributors; if you are here to learn what the application does, start at [Screens and features](screens.md).
 
 ## Contents
@@ -19,7 +24,7 @@ Everything you need to build, test and document Better Cloudflare locally. This 
 
 ## Prerequisites
 
-**Node.** `package.json` declares `engines.node` as `^20.19.0 || ^22.13.0 || >=24.0.0`. CI runs every JavaScript job on Node **24.18.1**, so that is the version to match if you are chasing a discrepancy between your machine and a red build.
+**Node.** `package.json` declares `engines.node` as `^20.19.0 || ^22.13.0 || >=24.0.0`. CI runs JavaScript checks on Node **24.18.1**, so that is the version to match if you are chasing a discrepancy between your machine and a red build.
 
 **Rust**, for anything touching `src-tauri/`. CI pins the toolchain to **1.97.1** with Clippy. Install it the usual way, then install the Tauri CLI — the repo already carries `@tauri-apps/cli` as a dev dependency, so `npm run tauri` works without a global install.
 

@@ -12,6 +12,15 @@ const dom = new JSDOM(`<!doctype html><html><body></body></html>`, {
 });
 
 const jsdomWindow = dom.window;
+// Radix calls realm-sensitive EventTarget methods directly, so both
+// receivers and event constructors must belong to the same jsdom window.
+for (const name of ["EventTarget", "Event", "CustomEvent"] as const) {
+  Object.defineProperty(globalThis, name, {
+    configurable: true,
+    writable: true,
+    value: jsdomWindow[name],
+  });
+}
 // jsdom's own window type. The DOM constructors this harness copies onto
 // `globalThis` (Element, Document, DocumentFragment, MutationObserver,
 // NodeFilter) live on it, as do the three Tauri probes the application reads.

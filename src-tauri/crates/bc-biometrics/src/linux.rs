@@ -43,8 +43,7 @@ use std::time::Duration;
 
 use futures_lite::StreamExt;
 use secret_service::{EncryptionType, SecretService};
-use zbus::zvariant::OwnedObjectPath;
-use zbus::Connection;
+use zbus::{Connection, OwnedObjectPath};
 
 use crate::mapping::{self, VerifyOutcome};
 use crate::{BiometricError, BiometricStatus, BiometricType};
@@ -87,7 +86,6 @@ const CONTENT_TYPE: &str = "application/octet-stream";
     interface = "net.reactivated.Fprint.Manager",
     default_service = "net.reactivated.Fprint",
     default_path = "/net/reactivated/Fprint/Manager",
-    gen_blocking = false
 )]
 trait FprintManager {
     /// Raises `net.reactivated.Fprint.Error.NoSuchDevice` when the machine has
@@ -103,7 +101,6 @@ trait FprintManager {
 #[zbus::proxy(
     interface = "net.reactivated.Fprint.Device",
     default_service = "net.reactivated.Fprint",
-    gen_blocking = false
 )]
 trait FprintDevice {
     /// Takes exclusive use of the reader. fprintd hands it to one client at a
@@ -336,9 +333,6 @@ async fn default_device(
 
     FprintDeviceProxy::builder(connection)
         .path(path)
-        .map_err(|err| {
-            BiometricError::NotAvailable(format!("fprintd named an unusable device path: {err}"))
-        })?
         .build()
         .await
         .map_err(from_zbus)
