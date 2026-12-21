@@ -20,7 +20,7 @@ POLICY_REVIEW = ".github/release_security.md#osv-exception-register"
 POLICY_REVIEW_HEADING = "## OSV exception register"
 OSV_IMAGE = (
     "docker://ghcr.io/google/osv-scanner-action@"
-    "sha256:eced84ac5c5c0556c38812adbeace2dce2d87ac0671b8732cd2b014465dd79f4"
+    "sha256:48406c58197201fe55e56615ad9d414f85063da320e204d0b0ed460fb3908dba"
 )
 REQUIRED_LOCKFILES = {"Cargo.lock", "package-lock.json"}
 REQUIRED_WORKFLOWS = {"ci.yml", "security.yml"}
@@ -329,7 +329,7 @@ def validate_workflow_text(name: str, text: str) -> None:
     ):
         raise PolicyError(f"{name}: continue-on-error is forbidden")
     if text.count(OSV_IMAGE) != 1:
-        raise PolicyError(f"{name}: must use the pinned OSV v2.8.0 image exactly once")
+        raise PolicyError(f"{name}: must use the pinned OSV v2.3.8 image exactly once")
     validator = "python3 .github/scripts/validate-osv-policy.py"
     scanner_step = _step_block(text, OSV_IMAGE, name)
     validator_step = _step_block(text, validator, name)
