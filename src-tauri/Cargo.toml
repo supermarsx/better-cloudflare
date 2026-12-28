@@ -59,7 +59,7 @@ bc-collections = { path = "crates/bc-collections" }
 # dependency tree through tauri and wry; no new packages.
 [target.'cfg(windows)'.dependencies]
 webview2-com = "0.39"
-windows = { version = "0.62", features = ["Win32_Foundation"] }
+windows = { version = "0.101", features = ["Win32_Foundation"] }
 
 [dev-dependencies]
 # For the in-memory `SyncEngine` that `commands::sync`'s tests drive instead of
