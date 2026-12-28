@@ -20,7 +20,7 @@ core-foundation-sys = "0.8"
 # The WinRT future must use its matching windows-core ABI. Newer 0.101
 # packages are not interchangeable with objects passed into that WebView.
 [target.'cfg(target_os = "windows")'.dependencies]
-windows = { version = "0.62", features = [
+windows = { version = "0.101", features = [
     # UserConsentVerifier: the availability probe and the result enums.
     "Security_Credentials_UI",
     # HWND, ERROR_NOT_FOUND, RPC_E_CHANGED_MODE.
@@ -37,7 +37,7 @@ windows = { version = "0.62", features = [
     # GetActiveWindow lives here, not next to GetForegroundWindow.
     "Win32_UI_Input_KeyboardAndMouse",
 ] }
-windows-future = "0.3"
+windows-future = "0.101"
 # Credential Manager hands back a heap block holding the plaintext; it is
 # scrubbed before `CredFree` rather than left in a freed page.
 zeroize = "1"
